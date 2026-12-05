@@ -62,6 +62,16 @@ Not code-signed, so SmartScreen asks once (*More info → Run anyway*) and the f
 **private** networks. No installer, no admin rights: at most one per-user startup entry, one desktop
 shortcut, and one small `.vbs` in `%APPDATA%\lan-share` (only if you tick the hidden-window option).
 
+### Desktop app (tray resident, single exe)
+
+If you want it to look like an app rather than a web service, grab `best-lan-share-app-<version>-win-x64.exe`
+(~34 MB). Double-click and it sits in the tray: no console window, the service runs in the background, and
+you still browse and share from any browser (the owner included). The tray menu opens the page, opens the
+shared folder, copies the address, toggles read-only and autostart, shows logs, and quits (stopping the
+service). **No browser engine is bundled** — it is just the engine plus a tray shell in one file; the first
+run extracts the engine to `%LOCALAPPDATA%\lan-share\app` after verifying its SHA-256. Details, data
+locations and uninstalling: [docs/app.md](docs/app.md) (Chinese).
+
 ### From source
 
 ```bash

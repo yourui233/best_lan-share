@@ -56,9 +56,20 @@ try {
   # 1. syntax check first - never ship a broken blob
   Invoke-Native 'node' @('--check', 'share-server.js')
 
-  # 2. generate the SEA blob
+  # 2. generate the SEA blob. The config is written next to the output so that
+  #    -OutDir works for every directory (the repo sea-config.json hardcodes dist/).
   Write-Host '[build] generating SEA blob...'
-  Invoke-Native 'node' @('--experimental-sea-config', 'sea-config.json')
+  $seaCfg = Join-Path $OutDir 'sea-config.json'
+  $cfg = @{
+    main = 'share-server.js'
+    output = [System.IO.Path]::GetFullPath($blob)
+    disableExperimentalSEAWarning = $true
+    useCodeCache = $false
+    useSnapshot = $false
+    assets = @{}
+  }
+  ($cfg | ConvertTo-Json -Depth 6) | Set-Content -Path $seaCfg -Encoding ASCII
+  Invoke-Native 'node' @('--experimental-sea-config', $seaCfg)
   if (-not (Test-Path $blob)) { throw "blob not produced: $blob" }
 
   # 3. copy node.exe, drop its Authenticode signature, inject the blob.
